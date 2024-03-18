@@ -29,7 +29,7 @@ DANCER has many advantages :
 These three bricks are open-source. In the same vein, DANCER is released as Open-Source, Copyleft licensing, under the GPLv3 license.
 
 ## Architecture
-![DANCERS Architecture](https://github.com/Chroma-CITI/DANCERS/blob/main/pictures/DANCER_Architecture_v4.pdf)
+![[/images/DANCER_Architecture_v4-1.png]]
 
 The architecture of DANCERS has two parts. The first part ("co-simulation") and is responsible for the synchronous and joint execution of Gazebo and ns-3. The second part ("network virtualization") is responsible to provide network-separated execution environments to enable Software-in-the-Loop simulation. 
 In this schema, we can see the two different computers that are usually found onboard UAVs : the **Autopilot** and the **Companion computer**. For both of these modules, we allow Software-in-the-Loop (the same code runs in simulation and in the real-world) by providing transparent interfaces towards simulators : 
