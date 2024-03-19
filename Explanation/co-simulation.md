@@ -1,7 +1,5 @@
 We wrote a state-of-the-art paper on co-simulation for multi-robot systems, but it is in french. It can be found in the HAL website : *[Etat de l’art sur la co-simulation robotique et réseau des systèmes multi-robots](https://hal.science/hal-04105508)*. This section tries to summarize this work.
 
-[[_TOC_]]
-
 # Why do we need co-simulation ?
 Multi-robot systems span across two well-known research domains : robotics and networks. Fleets of collaborative aerial robots show a good example of this intertwining : on one hand UAVs have movement constraints (steering radius, acceleration, etc.), on the other hand, information exchange between UAVs of the same fleet can be vital (collision avoidance, formation flights, etc.).
 
@@ -47,7 +45,7 @@ When building a co-simulator, one has to carefully compare the pros and cons of 
 # Existing co-simulators
 Robotic and network co-simulators started to be investigated in 2013 with RoboNetSim which interfaces ARGoS with ns-2. In the recent years, many projects tackled the task of creating a realistic multi-robot simulator, summed-up in the following table :
 
-[[/images/comparaison_co-sim_nom1024_1]]
+[[/images/comparaison_co-sim_nom1024_1.jpg]]
 
 Interestingly, most of these initiatives took place in a context of multi-aerial vehicle research, where network connectivity is critical for the safety of the robots. In terrestrial robot networks, short disconnections can happen without being critical for the robot's movements.
 

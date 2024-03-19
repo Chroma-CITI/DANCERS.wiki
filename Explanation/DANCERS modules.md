@@ -1,0 +1,99 @@
+# Module details
+
+* **Coordinator** : It is tasked to handle the synchronous execution of the gazebo and the ns-3 modules. It uses two threads, one per module, to handle socket communication (sockets can be UDS or TCP), and a "shared barrier" to block the execution of the code while waiting for the other simulator.
+* **Gazebo module** : It is in charge of launching the Gazebo simulation and instantiate the world following the _configuration file_ instructions. It subscribes to Gazebo's publishers to retrieve information from the Gazebo simulation. During the co-simulation, it starts and stops the advancement of the Gazebo simulation according to the synchronization scheme with the Coordinator.
+* **ns-3 module** : It runs the simulation of the packets flowing through layer 1 and 2. TapBridges are used to listen to the traffic on a TAP network interface (so, routed packets with a MAC destination). If the packet reception is a success, it is re-injected in the TAP interface of the destination. This module receive the Protobuf messages from the Coordinator with the robots' positions and update the nodes' positions accordingly.
+* **Autopilot** : We use the PX4 SITL most of the time, but any other autopilot could be used. HITL versions of the Autopilot could also be used in theory, but this should be confirmed by future work. In the SITL version, the sensors (IMU, barometer, etc.) of the drone are simulated in Gazebo, and send their values to the PX4. The Autopilot runs all its functions (sensor fusion, motor control chain, etc.) and outputs motor speeds. Instead of sending the speeds to ESC, the SITL version publishes motor speeds on Gazebo publishers ("Commands" on the schema). The Autopilot SITL runs in a _network namespace_, which provide network isolation with other robots and duplicate the network stack of Linux to mimic that the onboard computer has an autonomous network card.
+* **Robot Behavior** : What I clumsily call robot behavior is all the code responsible for navigation, coordination and high-level tasks of the robot. It takes the form of ROS nodes, relying on ROS2 RMW (ROS MiddleWare) to exchange information. The ROS RMW is itself built on Data Distribution Service (DDS), an application layer network protocol that uses IP packets. The ROS nodes should interact with the network (so, with the IP layer) the same way if they are in a simulation and in the real-world (hopefully, they won't choose the red pill).
+
+In the following, we will dive deeper on the functioning and code of each of these modules.
+
+## Coordinator
+TODO
+
+## Gazebo module
+The robotics coordinator is a ROS2 Node. At initialization, it starts the Gazebo simulation server using the `gz/sim` libraries:
+
+```c++
+// Verbosity level for Gazebo - defaults to 1 if unset
+gz::common::Console::SetVerbosity(4);
+
+// Object to pass custom configuration to the server
+gz::sim::ServerConfig serverConfig;
+
+// Populate with some configuration, for example, the SDF file to load
+// modify_sdf_world(config["world_sdf_path"].as<std::string>(), step_length, update_rate);
+serverConfig.SetSdfFile(config["world_sdf_path"].as<std::string>());
+serverConfig.SetUpdateRate(update_rate); // in Hz
+
+// Instantiate server
+gz::sim::Server server(serverConfig);
+
+RCLCPP_INFO(this->get_logger(), "Gazebo server started.");
+```
+Once this is done, we use Gazebo's transport and API to interact with the simulation. It is important to note that Gazebo uses its own pub/sub transport library, called `gz/transport`, which is different from ROS2 middleware.
+
+Then, it creates the buildings defined in the config file :
+```c++
+// Call the /world/<world_name>/Create service to create the buildings
+resp.Clear();
+executed = false; 
+result = false;
+service = "/world/"+world_name+"/create";
+gz::msgs::EntityFactory req;
+gz::msgs::Boolean response;
+
+for(auto building : config["buildings"]){
+    std::string name = building["name"].as<std::string>();
+    double x = building["x"].as<double>();
+    double y = building["y"].as<double>();
+    double z = building["height"].as<double>()/2;
+    double size_x = building["size_x"].as<double>();
+    double size_y = building["size_y"].as<double>();
+    double height = building["height"].as<double>();
+    std::string buildingSdf = R"(
+        <?xml version="1.0" ?>
+        <sdf version='1.7'>
+            <model name=')" + name + R"('>
+                <static>true</static>
+                <link name='link'>
+                    <pose>)"+std::to_string(x)+" "+std::to_string(y)+" "+std::to_string(z)+R"( 0 0 0</pose>
+                    <visual name='visual'>
+                        <geometry>
+                            <box>
+                                <size>)"+std::to_string(size_x)+" "+std::to_string(size_y)+" "+std::to_string(height)+R"(</size>
+                            </box>
+                        </geometry>
+                    </visual>
+                    <collision name='collision'>
+                        <geometry>
+                            <box>
+                                <size>)"+std::to_string(size_x)+" "+std::to_string(size_y)+" "+std::to_string(height)+R"(</size>
+                            </box>
+                        </geometry>
+                    </collision>
+                </link>
+            </model>
+        </sdf>
+    )";
+
+    req.set_sdf(buildingSdf);
+
+    if(this->get_parameter("verbose").get_parameter_value().get<bool>()){
+        RCLCPP_DEBUG(this->get_logger(), "Request creation of entity : \n%s", req.DebugString().c_str());
+    }
+
+    executed = node.Request(service, req, timeout, response, result);
+    check_service_results(service, executed, result);
+    if(response.data()){std::cout << "Created building " << name << std::endl;}
+}
+```
+The robotics coordinator also decides the speed of execution of Gazebo, using two values :
+* `step_lenght` [ms] : Sets the length of 1 iteration in the Gazebo simulation, i.e. the differential equations are discretized with this step.
+* `update_rate` [Hz] : Sets the desired update rate of the server, i.e. the number of iterations run per wall-clock second.
+
+The robotics coordinator also subscribes to a few Gazebo publishers.
+
+## ns-3 module
+TODO
+
