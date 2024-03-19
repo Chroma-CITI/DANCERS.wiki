@@ -29,10 +29,11 @@ DANCER has many advantages :
 These three bricks are open-source. In the same vein, DANCER is released as Open-Source, Copyleft licensing, under the GPLv3 license.
 
 ## Architecture
-![[/images/DANCER_Architecture_v4-1.png]]
+[[/images/DANCER_Architecture_v4-1.png]]
 
 The architecture of DANCERS has two parts. The first part ("co-simulation") and is responsible for the synchronous and joint execution of Gazebo and ns-3. The second part ("network virtualization") is responsible to provide network-separated execution environments to enable Software-in-the-Loop simulation. 
-In this schema, we can see the two different computers that are usually found onboard UAVs : the **Autopilot** and the **Companion computer**. For both of these modules, we allow Software-in-the-Loop (the same code runs in simulation and in the real-world) by providing transparent interfaces towards simulators : 
+In this schema we show the processes that run onboard the robot, such as the Autopilot (PX4 Autopilot) and the ROS2 Nodes.
+ For these processes, we allow Software-in-the-Loop (the same code runs in simulation and in the real-world) by providing transparent interfaces towards simulators. For example : 
 - The low-level motor commands that the Autopilot outputs are sent directly to Gazebo
 - Network packets are routed by the OS kernel running on the companion computer, and sent to ns-3 for radio wave propagation and MAC-layer modelling.
 
@@ -52,7 +53,14 @@ To overcome this difficulty, we introduce decoupled time-stepped synchronization
 
 The following visual show an example of this mechanism and also illustrate that the synchro messages are also used to transmit information between simulators (piggybacking). The black box represent computation time for each simulator. Here, the robotic simulator needs more time to run a simulation window than the network simulator.
 
-![DANCERS synchronization](https://github.com/Chroma-CITI/DANCERS/raw/main/pictures/DANCER_synchronization_decoupled_time_stepped.drawio.pdf)
+[[/images/DANCER_synchronization_decoupled_time_stepped.drawio-1.png]]
+
+## Information exchange
+The second challenge of co-simulation is passing information between simulators. Ultimately, information passing will always have an impact on the overall simulation performance. Any inter-process communication (IPC) methods can be used, with their respective pros and cons. In DANCERS, two IPC methods are implemented : 
+- Unix Domain Sockets (UDS)
+- TCP sockets
+
+In the case of local computing (all the modules executing on the same computer), UDS should be used as they provide a better simulation speed, but TCP sockets are provided for distributed computing (e.g. running the Gazebo simulation on a remote server).
 
 #### Credits and founding
 This work has been mainly done by Théotime Balaguer, in the context of its Ph.D. thesis, started in 2023.
