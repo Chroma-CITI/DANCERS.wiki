@@ -43,7 +43,7 @@ this->rendezvous_threads.wait();
 it waits until the other thread also reaches this line. When the two threads are in the "waiting" state, both get unlocked and continue the execution.
 
 ## Gazebo module
-The robotics coordinator is a ROS2 Node. At initialization, it starts the Gazebo simulation server using the `gz/sim` libraries:
+The gazebo module is a ROS2 Node. At initialization, it starts the Gazebo simulation server using the `gz/sim` libraries:
 
 ```c++
 // Verbosity level for Gazebo - defaults to 1 if unset
@@ -119,11 +119,7 @@ for(auto building : config["buildings"]){
     if(response.data()){std::cout << "Created building " << name << std::endl;}
 }
 ```
-The robotics coordinator also decides the speed of execution of Gazebo, using two values :
-* `step_lenght` [ms] : Sets the length of 1 iteration in the Gazebo simulation, i.e. the differential equations are discretized with this step.
-* `update_rate` [Hz] : Sets the desired update rate of the server, i.e. the number of iterations run per wall-clock second.
-
-The robotics coordinator also subscribes to a few Gazebo publishers.
+The gazebo module get the robots' positions from the *gz-transport* topic `/world/<world_name>/pose/info`.
 
 ## ns-3 module
 TODO
