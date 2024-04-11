@@ -12,30 +12,30 @@ In the following, we will dive deeper on the functioning and code of each of the
 The **Coordinator** is a ROS2 node that has no subscriber and one publisher (`/clock`). It launches two threads to handle message exchange with both simulators. The user can user either UDP or TCP :
 ```
 
-        if (this->phy_use_uds_socket)
-        {
-            boost::asio::local::stream_protocol::endpoint endpoint(this->phy_uds_server_address.c_str());
-            this->phy_protobuf_thread = std::thread(&Coordinator::run_phy_protobuf_client_<boost::asio::local::stream_protocol>, this, endpoint);
-        }
-        else
-        {
-            boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::address::from_string(this->phy_ip_server_address), this->phy_ip_server_port);
-            this->phy_protobuf_thread = std::thread(&Coordinator::run_phy_protobuf_client_<boost::asio::ip::tcp>, this, endpoint);
-        }
+if (this->phy_use_uds_socket)
+{
+    boost::asio::local::stream_protocol::endpoint endpoint(this->phy_uds_server_address.c_str());
+    this->phy_protobuf_thread = std::thread(&Coordinator::run_phy_protobuf_client_<boost::asio::local::stream_protocol>, this, endpoint);
+}
+else
+{
+    boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::address::from_string(this->phy_ip_server_address), this->phy_ip_server_port);
+    this->phy_protobuf_thread = std::thread(&Coordinator::run_phy_protobuf_client_<boost::asio::ip::tcp>, this, endpoint);
+}
 
-        if (this->net_use_uds_socket)
-        {
-            boost::asio::local::stream_protocol::endpoint endpoint(this->net_uds_server_address.c_str());
-            this->net_protobuf_thread = std::thread(&Coordinator::run_net_protobuf_client_<boost::asio::local::stream_protocol>, this, endpoint);
-        }
-        else
-        {
-            boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::address::from_string(this->net_ip_server_address), this->net_ip_server_port);
-            this->net_protobuf_thread = std::thread(&Coordinator::run_net_protobuf_client_<boost::asio::ip::tcp>, this, endpoint);
-        }
+if (this->net_use_uds_socket)
+{
+    boost::asio::local::stream_protocol::endpoint endpoint(this->net_uds_server_address.c_str());
+    this->net_protobuf_thread = std::thread(&Coordinator::run_net_protobuf_client_<boost::asio::local::stream_protocol>, this, endpoint);
+}
+else
+{
+    boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::address::from_string(this->net_ip_server_address), this->net_ip_server_port);
+    this->net_protobuf_thread = std::thread(&Coordinator::run_net_protobuf_client_<boost::asio::ip::tcp>, this, endpoint);
+}
 
-        phy_protobuf_thread.join();
-        net_protobuf_thread.join();
+phy_protobuf_thread.join();
+net_protobuf_thread.join();
 ```
 
 ## Gazebo module
