@@ -119,7 +119,7 @@ for(auto building : config["buildings"]){
     if(response.data()){std::cout << "Created building " << name << std::endl;}
 }
 ```
-The gazebo module get the robots' positions from the *gz-transport* topic `/world/<world_name>/pose/info`.
+The gazebo module get the positions of every entity in the world from the *gz-transport* topic `/world/<world_name>/pose/info`. The positions of the robots are filtered in this list using the `gazebo_models` list. `gazebo_models` is a list of strings that must match the names of the robot models in Gazebo. In DANCERS, we try to stick to the following convention for robot names : <robot_model>_<robot_id>, where <robot_model> is the name of the PX4 model (`robots_model` in the configuration file and also the value of the `PX4_SIM_MODEL` env. var.), and <robot_id> is the instance ID of the robot in the range [1-N].
 
 ## ns-3 module
 TODO
