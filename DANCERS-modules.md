@@ -9,9 +9,8 @@
 In the following, we will dive deeper on the functioning and code of each of these modules.
 
 ## Coordinator
-The **Coordinator** is a ROS2 node that has no subscriber and one publisher (`/clock`). It launches two threads to handle message exchange with both simulators. The user can user either UDP or TCP :
-```
-
+The **Coordinator** is a ROS2 node that has no subscriber and one publisher (`/clock`). It launches two threads to handle message exchange with both simulators. The user can user either UDP or TCP and the `boost::asio` library is used for convenience:
+```c++
 if (this->phy_use_uds_socket)
 {
     boost::asio::local::stream_protocol::endpoint endpoint(this->phy_uds_server_address.c_str());
@@ -37,6 +36,11 @@ else
 phy_protobuf_thread.join();
 net_protobuf_thread.join();
 ```
+The *execution flow* of each thread is managed through a shared `boost::fibers::barrier`. When one thread reaches the line 
+```c++
+this->rendezvous_threads.wait();
+```
+it waits until the other thread also reaches this line. When the two threads are in the "waiting" state, both get unlocked and continue the execution.
 
 ## Gazebo module
 The robotics coordinator is a ROS2 Node. At initialization, it starts the Gazebo simulation server using the `gz/sim` libraries:
