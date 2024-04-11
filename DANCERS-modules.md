@@ -122,5 +122,23 @@ for(auto building : config["buildings"]){
 The gazebo module get the positions of every entity in the world from the *gz-transport* topic `/world/<world_name>/pose/info`. The positions of the robots are filtered in this list using the `gazebo_models` list. `gazebo_models` is a list of strings that must match the names of the robot models in Gazebo. In DANCERS, we try to stick to the following convention for robot names : <robot_model>_<robot_id>, where <robot_model> is the name of the PX4 model (`robots_model` in the configuration file and also the value of the `PX4_SIM_MODEL` env. var.), and <robot_id> is the instance ID of the robot in the range [1-N].
 
 ## ns-3 module
-TODO
+The **ns-3 module** holds the configuration of the simulated network and the execution loop of ns-3. In particular :
+* *Buildings* are configured at initialization
+* *Node positions* are updated following the robot pose received from the Coordinator
+* *Propagation module* is defined for radio wave simulation
+* *WiFi module* can be configured for the simulation of the PHY layer
+* *Tap-Bridges* are associated with existing Linux virtual interfaces at run-time 
 
+### ns-3's Tap-Bridge module
+We leverage the *tap-bridge* module from ns-3 to create a link between the "real" and "simulated" worlds. First, virtual tap (layer 2) interfaces are created in the host system. When the ns-3 module is executed, it connects tap interfaces with simulated nodes in ns-3. The details of this procedure can be found in the [ns-3_documentation](https://www.nsnam.org/docs/release/3.37/models/singlehtml/index.html#tap-netdevice).
+```c++
+TapBridgeHelper tapBridge;
+tapBridge.SetAttribute("Mode", StringValue("UseLocal"));
+char buffer[10];
+for (uint32_t i = 0; i < numNodes; i++)
+{
+    sprintf(buffer, "wifi_tap%d", i + 1);
+    tapBridge.SetAttribute("DeviceName", StringValue(buffer));
+    tapBridge.Install(nodes.Get(i), devices.Get(i));
+}
+```
