@@ -142,3 +142,22 @@ for (uint32_t i = 0; i < numNodes; i++)
     tapBridge.Install(nodes.Get(i), devices.Get(i));
 }
 ```
+
+### ns-3's Building module
+Buildings are created at initialization of the ns-3 simulation, from the configuration file. We define buildings by their center, sizes in x and y, and height. In ns-3, buildings are defined by min and max x, y and z, so conversions are needed. Several other properties have to be defined for a building in ns-3 :
+* *BuildingType* defaults to `Building::Office`
+* *ExtWallsType* defaults to `Building::ConcreteWithoutWindows`
+* *NFloors* defaults to `1`
+* *NRooms[X and Y]* default to `1`
+In other words, the buildings are defined with no internal walls and strong, highly blocking external walls.
+```c++
+TapBridgeHelper tapBridge;
+tapBridge.SetAttribute("Mode", StringValue("UseLocal"));
+char buffer[10];
+for (uint32_t i = 0; i < numNodes; i++)
+{
+    sprintf(buffer, "wifi_tap%d", i + 1);
+    tapBridge.SetAttribute("DeviceName", StringValue(buffer));
+    tapBridge.Install(nodes.Get(i), devices.Get(i));
+}
+```
