@@ -1,10 +1,20 @@
-# Module details
+# DANCERS variations
 
+We like to see DANCERS as an architecture not tied to any particular simulator. However, to be usable, connectors to simulators have to be developed. We call "variation" a particular implementation of DANCERS with two specific simulators. We provide three variations of DANCERS at this time: 
+
+* **Gazebo variation** interconnects the Gazebo simulator with ns-3
+* **Robotsim variation** interconnects Viragh's Robotsim simulator with ns-3
+* **Virtualization variation** used Gazebo and ns-3 with a virtualized network to use "real" network traffic and simulate robotic applications in an SITL fashion
+
+
+Here is a quick overview of the details for each module:
 * **Coordinator** : It is tasked to handle the synchronous execution of the gazebo and the ns-3 modules. It uses two threads, one per module, to handle socket communication (sockets can be UDS or TCP), and a "shared barrier" to block the execution of the code while waiting for the other simulator.
-* **Gazebo module** : It is in charge of launching the Gazebo simulation and instantiate the world following the _configuration file_ instructions. It subscribes to Gazebo's publishers to retrieve information from the Gazebo simulation. During the co-simulation, it starts and stops the advancement of the Gazebo simulation according to the synchronization scheme with the Coordinator.
-* **ns-3 module** : It runs the simulation of the packets flowing through layer 1 and 2. TapBridges are used to listen to the traffic on a TAP network interface (so, routed packets with a MAC destination). If the packet reception is a success, it is re-injected in the TAP interface of the destination. This module receive the Protobuf messages from the Coordinator with the robots' positions and update the nodes' positions accordingly.
-* **Autopilot** : We use the PX4 SITL most of the time, but any other autopilot could be used. HITL versions of the Autopilot could also be used in theory, but this should be confirmed by future work. In the SITL version, the sensors (IMU, barometer, etc.) of the drone are simulated in Gazebo, and send their values to the PX4. The Autopilot runs all its functions (sensor fusion, motor control chain, etc.) and outputs motor speeds. Instead of sending the speeds to ESC, the SITL version publishes motor speeds on Gazebo publishers ("Commands" on the schema). The Autopilot SITL runs in a _network namespace_, which provide network isolation with other robots and duplicate the network stack of Linux to mimic that the onboard computer has an autonomous network card.
-* **Robot Behavior** : What I clumsily call robot behavior is all the code responsible for navigation, coordination and high-level tasks of the robot. It takes the form of ROS nodes, relying on ROS2 RMW (ROS MiddleWare) to exchange information. The ROS RMW is itself built on Data Distribution Service (DDS), an application layer network protocol that uses IP packets. The ROS nodes should interact with the network (so, with the IP layer) the same way if they are in a simulation and in the real-world (hopefully, they won't choose the red pill).
+* **Gazebo connector** : It is in charge of launching the Gazebo simulation and instantiate the world following the _configuration file_ instructions. It subscribes to Gazebo's publishers to retrieve information from the Gazebo simulation. During the co-simulation, it starts and stops the advancement of the Gazebo simulation according to the synchronization scheme with the Coordinator.
+* **Robotsim connector** : It translates Protobuf messages in C-compatible data as Robotsim, written in C, cannot understand the Protobuf messages. It uses sockets to communicate with the Coordinator on one side, and to Robotsim on the other side.
+* **ns-3 connector** : It runs the network simulation of the packets. When the virtualization is not used, it handles the entirety of the network simulation, from the Application layer to the physical layer. Network information (for example, neighborhood information in the case of flocking) are collected during the simulation and shared. If the virtualization module is used, this behavior changes and ns-3 only simulates the packets flowing through layer 1 and 2. TapBridges are used to listen to the traffic on a TAP network interface (so, routed packets with a MAC destination). If the packet reception is a success, it is re-injected in the TAP interface of the destination. In any variation, this module receive the Protobuf messages from the Coordinator with the robots' positions and update the nodes' positions accordingly.
+* **Autopilot** : It is easier to control a realistic robot in Gazebo with the help of an Autopilot. We use the PX4 SITL most of the time, but any other autopilot could be used. HITL versions of the Autopilot could also be used in theory, but this should be confirmed by future work. In the SITL version, the sensors (IMU, barometer, etc.) of the robot are simulated in Gazebo, and their values sent to the PX4. The Autopilot runs all its functions (sensor fusion, motor control chain, etc.) and outputs motor speeds. Instead of sending the motor speeds to a real ESC on a real drone, the SITL version publishes motor speeds on Gazebo publishers ("Commands" on the schema).
+With the virtualization variation, the Autopilot SITL runs in a _network namespace_, which provide network isolation with other robots and duplicate the network stack of Linux to mimic that the onboard computer has an autonomous network card.
+* **Robot Behavior** : Depending on the variation, the behavior of the robot can either be included in the physics simulator (Robotsim) or be executed outside of it. For example, with Gazebo and the PX4 Autopilot, the high-level robot commands can be developed in a ROS2 node and be directly included in the co-simulation. 
 
 In the following, we will dive deeper on the functioning and code of each of these modules.
 
@@ -42,8 +52,8 @@ this->rendezvous_threads.wait();
 ```
 it waits until the other thread also reaches this line. When the two threads are in the "waiting" state, both get unlocked and continue the execution.
 
-## Gazebo module
-The gazebo module is a ROS2 Node. At initialization, it starts the Gazebo simulation server using the `gz/sim` libraries:
+## Gazebo connector
+The gazebo connector is a ROS2 Node. At initialization, it starts the Gazebo simulation server using the `gz/sim` libraries:
 
 ```c++
 // Verbosity level for Gazebo - defaults to 1 if unset
@@ -82,31 +92,7 @@ for(auto building : config["buildings"]){
     double size_x = building["size_x"].as<double>();
     double size_y = building["size_y"].as<double>();
     double height = building["height"].as<double>();
-    std::string buildingSdf = R"(
-        <?xml version="1.0" ?>
-        <sdf version='1.7'>
-            <model name=')" + name + R"('>
-                <static>true</static>
-                <link name='link'>
-                    <pose>)"+std::to_string(x)+" "+std::to_string(y)+" "+std::to_string(z)+R"( 0 0 0</pose>
-                    <visual name='visual'>
-                        <geometry>
-                            <box>
-                                <size>)"+std::to_string(size_x)+" "+std::to_string(size_y)+" "+std::to_string(height)+R"(</size>
-                            </box>
-                        </geometry>
-                    </visual>
-                    <collision name='collision'>
-                        <geometry>
-                            <box>
-                                <size>)"+std::to_string(size_x)+" "+std::to_string(size_y)+" "+std::to_string(height)+R"(</size>
-                            </box>
-                        </geometry>
-                    </collision>
-                </link>
-            </model>
-        </sdf>
-    )";
+    std::string buildingSdf = // ... here create a long string containing the sdf definition of the build
 
     req.set_sdf(buildingSdf);
 
@@ -127,9 +113,9 @@ The **ns-3 module** holds the configuration of the simulated network and the exe
 * *Node positions* are updated following the robot pose received from the Coordinator
 * *Propagation module* is defined for radio wave simulation
 * *WiFi module* can be configured for the simulation of the PHY layer
-* *Tap-Bridges* are associated with existing Linux virtual interfaces at run-time 
+* *Tap-Bridges* are associated with existing Linux virtual interfaces at run-time, if the virtualization variation is used
 
-### ns-3's Tap-Bridge module
+### ns-3's Tap-Bridge module (virtualization variation)
 We leverage the *tap-bridge* module from ns-3 to create a link between the "real" and "simulated" worlds. First, virtual tap (layer 2) interfaces are created in the host system. When the ns-3 module is executed, it connects tap interfaces with simulated nodes in ns-3. The details of this procedure can be found in the [ns-3_documentation](https://www.nsnam.org/docs/release/3.37/models/singlehtml/index.html#tap-netdevice).
 ```c++
 TapBridgeHelper tapBridge;
