@@ -3,6 +3,8 @@
 Welcome to the DANCERS' wiki ! DANCERS is a tool for realistic simulation of communicating multi-robot systems. DANCERS leverages the co-simulation paradigm to model both the robotics aspect and the networking aspect of multi-robot systems, enabling them to be studied jointly. 
 The DANCERS architecture can interconnect any physics simulator with any network simulator, but in particular we provide the connectors for two physics simulators ([Gazebo](https://gazebosim.org/home) and [Robotsim](https://github.com/csviragh/robotsim)) and one network simulator [ns-3](https://www.nsnam.org/).
 
+DANCERS is distributed either as a Docker container [here](https://github.com/Chroma-CITI/DANCERS-docker) or can be compiled from source. We recommend using ROS2 `colcon` build tool to do so. 
+
 To overcome the challenges of co-simulation, we took inspiration on the ROS-NetSim infrastructure presented in [this paper](https://ieeexplore.ieee.org/document/9345354) and whose original code is available on [this GitHub repository](https://github.com/alelab-upenn/ros-net-sim). ROS-NetSim was a good starting point but the architecture and overall functioning of DANCERS now largely differs from the one of ROS-NetSim.
 
 This wiki aims at providing documentation for the DANCER co-simulator for any level of understanding. In order to be as useful as possible, we will try to follow the documentation system framework presented by [Divio](https://documentation.divio.com/), and hence break down the documentation in four categories: *tutorials*, *how-to guides*, *reference* and *explanation*.
@@ -59,11 +61,15 @@ The following visual show an example of this mechanism for one simulation iterat
 ![DANCER_synchro_v3-1](https://github.com/user-attachments/assets/e4d07eef-a75a-4e09-b674-c741617f788e)
 
 ## Information exchange
-The second challenge of co-simulation is passing information between simulators. Ultimately, information passing will always have an impact on the overall simulation performance. Any inter-process communication (IPC) methods can be used, with their respective pros and cons. In DANCERS, two IPC methods are implemented : 
+The second challenge of co-simulation is passing information between simulators. Ultimately, information passing will always have an impact on the overall simulation performance. Any inter-process communication (IPC) methods can be used, with their respective pros and cons. In DANCERS, we use sockets. Two types of sockets are implemented: 
 - Unix Domain Sockets (UDS)
 - TCP sockets
 
 In the case of local computing (all the modules executing on the same computer), UDS should be used as they provide a better simulation speed, but TCP sockets are provided for distributed computing (e.g. running the Gazebo simulation on a remote server).
+
+We use Google's [Protobuf](https://protobuf.dev/) messages, which makes it easy to configure new messages.
+
+The information exchange happen between the iterations, and generates a computation time. For this reason, the user of DANCERS should try to always minimize the size of the information exchanged between the two simulators.
 
 #### Credits and founding
 This work has been mainly done by Théotime Balaguer, in the context of its Ph.D. thesis, started in 2023.
