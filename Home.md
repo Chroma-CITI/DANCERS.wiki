@@ -23,7 +23,7 @@ DANCERS provide the functionalities to make two simulators work together. The **
 
 DANCERS is built around a central module called the **Coordinator**. It is really the co-simulator's heart. As an orchestra director, it controls the execution of the two simulators, ensuring *time-synchronization* and providing *information exchange* capabilities.
 
-DANCER has many advantages :
+DANCERS has many advantages :
 - Any type of robots
 - Works for heterogeneous fleets
 - Any type of communicating technologies (supported in ns-3), including Wi-Fi, cellular, Ultra-Wide Band, LPWAN, etc.
@@ -32,7 +32,7 @@ DANCER has many advantages :
 - Integrates in the ROS2 infrastructure
 - Allows user-defined obstacles
 
-DANCER is Open-Source, Copyleft licensing, under the GPLv3 license.
+DANCERS is Open-Source, Copyleft licensing, under the GPLv3 license.
 
 ## Architecture
 [[/images/DANCER_Architecture_v4-1.png]]
@@ -54,9 +54,9 @@ To overcome this difficulty, we introduce decoupled time-stepped synchronization
 * If the simulator did not finish its number of `step` per `iteration`, send a new BEGIN message. Otherwise, set this simulator to "ready".
 6. When both simulators are "ready", a new cycle begin (go back to step 2)
 
-The following visual show an example of this mechanism and also illustrate that the synchro messages are also used to transmit information between simulators (piggybacking). The black box represent computation time for each simulator. Here, the robotic simulator needs more time to run a simulation window than the network simulator.
+The following visual show an example of this mechanism for one simulation iteration. Here, `iteration_size` = `phy_step_size` = 5*`net_step_size` and the network simulators is slower to compute one simulation interaction, so the physics simulator holds until the network simulator is finished.
 
-[[/images/DANCER_synchronization_decoupled_time_stepped.drawio-1.png]]
+[DANCER_synchro_v3.pdf](https://github.com/user-attachments/files/17033270/DANCER_synchro_v3.pdf)
 
 ## Information exchange
 The second challenge of co-simulation is passing information between simulators. Ultimately, information passing will always have an impact on the overall simulation performance. Any inter-process communication (IPC) methods can be used, with their respective pros and cons. In DANCERS, two IPC methods are implemented : 
