@@ -14,9 +14,12 @@ This wiki aims at providing documentation for the DANCER co-simulator for any le
 
 ## Overview
 DANCERS provide the functionalities to make two simulators work together. The **Coordinator** can handle any type of physics or network simulator, but a **connector** has to be written to connect a simulator with DANCERS. We provide the connectors for two physics and one network simulator, quickly described hereafter:
-**Gazebo** is - at the time of writing - the most widely used robotic simulator. It complies with any type of robots, scales to multi-robot and provide a reasonably well developed API allowing easy integration with other bits of software. Its strength is its very active and helpful community, and a large library of already functional robots, sensors, actuators and worlds.
-**Robotsim** is a "hand-made" multi-agent simulator originally developed to study flocking algorithms. It a C-written monolithic application providing a visual interface and quadrotors dynamics. It is fast, can handle large groups of agents and can be used for learning approaches.
-**ns-3** is the most used network simulator in the world of academic research. It provides realistic simulation of the network stack, including protocols, radio wave propagation models and applications.
+
+- **Gazebo** is - at the time of writing - the most widely used robotic simulator. It complies with any type of robots, scales to multi-robot and provide a reasonably well developed API allowing easy integration with other bits of software. Its strength is its very active and helpful community, and a large library of already functional robots, sensors, actuators and worlds.
+
+- **Robotsim** is a "hand-made" multi-agent simulator originally developed to study flocking algorithms. It a C-written monolithic application providing a visual interface and quadrotors dynamics. It is fast, can handle large groups of agents and can be used for learning approaches.
+
+- **ns-3** is the most used network simulator in the world of academic research. It provides realistic simulation of the network stack, including protocols, radio wave propagation models and applications.
 
 DANCERS is built around a central module called the **Coordinator**. It is really the co-simulator's heart. As an orchestra director, it controls the execution of the two simulators, ensuring *time-synchronization* and providing *information exchange* capabilities.
 
@@ -36,7 +39,7 @@ DANCER is Open-Source, Copyleft licensing, under the GPLv3 license.
 
 The Coordinator, in the middle, manages a bidirectional communication bridge between the two connectors and ensures synchronicity with a scheme that we call "decoupled time-stepped with scheduler", explained after.
 
-The connectors, on each side, manages the standalone simulators, handling input and output conversion when necessary, and the exchange of message with the Coordinator. One connector by simulator has to be developed, as it depends on the API of this specific simulator.
+The connectors, on each side, manage the standalone simulators, handling input and output conversion when necessary, and the exchange of message with the Coordinator. One connector by simulator has to be developed, as it depends on the API of this specific simulator.
 
 
 ## Synchronization
