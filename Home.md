@@ -56,7 +56,7 @@ To overcome this difficulty, we introduce decoupled time-stepped synchronization
 
 The following visual show an example of this mechanism for one simulation iteration. Here, `iteration_size` = `phy_step_size` = 5*`net_step_size` and the network simulators is slower to compute one simulation interaction, so the physics simulator holds until the network simulator is finished.
 
-![DANCER_synchro_v3](https://github.com/user-attachments/assets/d00c769b-50b5-44aa-97d8-a1e207b24fb1)
+![DANCER_synchro_v3-1](https://github.com/user-attachments/assets/e4d07eef-a75a-4e09-b674-c741617f788e)
 
 ## Information exchange
 The second challenge of co-simulation is passing information between simulators. Ultimately, information passing will always have an impact on the overall simulation performance. Any inter-process communication (IPC) methods can be used, with their respective pros and cons. In DANCERS, two IPC methods are implemented : 
