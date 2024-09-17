@@ -9,7 +9,7 @@ In robotics, the simulators focus on the **physics** and **control** aspects of 
 
 In networks, a huge work has been done to recreate the **protocols** as close as possible as what is actually executed by our network cards. Radio wave **propagation** is also a strong focus point, which is a research area *per se* and unveil challenges due to its requirements in computational resources.
 
-Realizing the insane amount of work that has been done by each community to provide realistic simulators, researchers that work with multi-robots systems quickly turned toward co-simulation - the art of making two or more simulators working together to fill the gaps of one another. 
+Realizing the insane amount of work that has been done by each community to provide realistic simulators, researchers working with multi-robots systems quickly turned toward co-simulation - the art of making two or more simulators working together to fill the gaps of one another. 
 
 However, when one wants to practically implement a co-simulator, typical problems arise.
 
@@ -23,7 +23,7 @@ Network simulators have a different representation of time. Networks event are n
 
 Discrete time (for robotics simulation) :
 
-[[/images/discrete-event.drawio.png]]
+[[/images/discrete-time.drawio.png]]
 
 Discrete-event (for network simulation) :
 
