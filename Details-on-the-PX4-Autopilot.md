@@ -21,7 +21,7 @@ Of course, nobody wants to control the speed of the motors directly, we need a c
 
 For the PX4 Autopilot, the control-chain looks like that :
 
-[[px4_control_chain.jpg]]
+![px4_control_chain](https://github.com/user-attachments/assets/d78c14c4-f83c-4548-b6ea-29ee534edb31)
 
 The PX4 Autopilot accepts different levels for offboard control : `position`, `velocity`, `acceleration` and `attitude`+`body_rate`.
 
