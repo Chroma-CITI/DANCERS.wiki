@@ -43,7 +43,8 @@ DANCERS has many advantages :
 DANCERS is Open-Source, Copyleft licensing, under the GPLv3 license.
 
 ## Architecture
-![YA_dancers_architecture](https://github.com/user-attachments/assets/86081f6b-d6de-4d73-b737-bba4311eaa8a)
+![YA_dancers_architecture drawio](https://github.com/user-attachments/assets/b28075b4-e4d9-41dd-9feb-03df2a3984bc)
+
 
 The Coordinator, in the middle, manages a bidirectional communication bridge between the two connectors and ensures synchronicity with a scheme that we call "decoupled time-stepped with scheduler", explained after.
 
