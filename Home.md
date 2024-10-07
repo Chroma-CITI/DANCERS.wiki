@@ -15,13 +15,19 @@ This wiki aims at providing documentation for the DANCER co-simulator for any le
 - [Explanation](explanation-main)
 
 ## Overview
-DANCERS provide the functionalities to make two simulators work together. The **Coordinator** can handle any type of physics or network simulator, but a **connector** has to be written to connect a simulator with DANCERS. We provide the connectors for two physics and one network simulator, quickly described hereafter:
+DANCERS provide the functionalities to make two simulators work together. The **Coordinator** can handle any type of physics or network simulator, but a **connector** has to be written to connect a simulator with DANCERS. We provide the connectors for three physics and one network simulator, quickly described hereafter:
 
 - **Gazebo** is - at the time of writing - the most widely used robotic simulator. It complies with any type of robots, scales to multi-robot and provide a reasonably well developed API allowing easy integration with other bits of software. Its strength is its very active and helpful community, and a large library of already functional robots, sensors, actuators and worlds.
 
 - **Robotsim** is a "hand-made" multi-agent simulator originally developed to study flocking algorithms. It a C-written monolithic application providing a visual interface and quadrotors dynamics. It is fast, can handle large groups of agents and can be used for learning approaches.
 
+- **Mini-dancers** is our own multi-UAV simulator based on [a multi-rotor dynamic model](https://github.com/ctu-mrs/mrs_multirotor_simulator) developed by the multi-robot systems group at CTU, Prague. Is also leverages ROS2 and Rivz2, a visualization software, to provide visualization. It is faster than a full-blown Gazebo + PX4 simulation but does not enable collisions. We believe it is easier to use than Robotsim.
+
 - **ns-3** is the most used network simulator in the world of academic research. It provides realistic simulation of the network stack, including protocols, radio wave propagation models and applications.
+
+Example of GUI for Gazebo (left), Robotsim (center) and mini-dancers (rights):
+![3_simulators](https://github.com/user-attachments/assets/0c534a40-3a17-48b5-8750-30c027aefea6)
+
 
 DANCERS is built around a central module called the **Coordinator**. It is really the co-simulator's heart. As an orchestra director, it controls the execution of the two simulators, ensuring *time-synchronization* and providing *information exchange* capabilities.
 
@@ -37,7 +43,7 @@ DANCERS has many advantages :
 DANCERS is Open-Source, Copyleft licensing, under the GPLv3 license.
 
 ## Architecture
-[[/images/DANCER_Architecture_v4-1.png]]
+![YA_dancers_architecture](https://github.com/user-attachments/assets/86081f6b-d6de-4d73-b737-bba4311eaa8a)
 
 The Coordinator, in the middle, manages a bidirectional communication bridge between the two connectors and ensures synchronicity with a scheme that we call "decoupled time-stepped with scheduler", explained after.
 
