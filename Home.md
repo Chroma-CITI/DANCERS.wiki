@@ -12,7 +12,7 @@ This wiki aims at providing documentation for the DANCER co-simulator for any le
 - [Tutorials](Tutorials)
 - [How-to Guides](how-to-main)
 - [Reference](reference-main)
-- [Explanation](explanation-main)
+- [Explanation](https://github.com/Chroma-CITI/DANCERS/wiki#overview)
 
 ## Overview
 DANCERS provide the functionalities to make two simulators work together. The **Coordinator** can handle any type of physics or network simulator, but a **connector** has to be written to connect a simulator with DANCERS. We provide the connectors for three physics and one network simulator, quickly described hereafter:
