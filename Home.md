@@ -9,7 +9,7 @@ To overcome the challenges of co-simulation, we took inspiration on the ROS-NetS
 
 This wiki aims at providing documentation for the DANCER co-simulator for any level of understanding. In order to be as useful as possible, we will try to follow the documentation system framework presented by [Divio](https://documentation.divio.com/), and hence break down the documentation in four categories: *tutorials*, *how-to guides*, *reference* and *explanation*.
 
-- [Tutorials](tutorials-main)
+- [Tutorials](Tutorials)
 - [How-to Guides](how-to-main)
 - [Reference](reference-main)
 - [Explanation](explanation-main)
