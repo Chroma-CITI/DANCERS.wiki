@@ -66,3 +66,5 @@ colcon build --cmake-args -DCMAKE_CXX_FLAGS='-w'
 export GZ_SIM_RESOURCE_PATH=/home/$USERNAME/PX4-Autopilot/Tools/simulation/gz/models 
 export ROS_WS=/home/$USERNAME/sim_ws
 ```
+
+# Getting Started
