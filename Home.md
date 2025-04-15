@@ -1,18 +1,11 @@
 # DANCERS (Distributed, Autonomous, Networked and CooperativE Robots Simulator)
 
 Welcome to the DANCERS' wiki ! DANCERS is a tool for realistic simulation of communicating multi-robot systems. DANCERS leverages the co-simulation paradigm to model both the robotics aspect and the networking aspect of multi-robot systems, enabling them to be studied jointly. 
-The DANCERS architecture can interconnect any physics simulator with any network simulator, but in particular we provide the connectors for two physics simulators ([Gazebo](https://gazebosim.org/home) and [Robotsim](https://github.com/csviragh/robotsim)) and one network simulator [ns-3](https://www.nsnam.org/).
+The DANCERS architecture can interconnect any physics simulator with any network simulator, but in particular we provide the connectors for three physics simulators ([Gazebo](https://gazebosim.org/home),Mini-Dancers (Based on [CTU's multi-rotor dynamics models](https://github.com/ctu-mrs/mrs_uav_system)) and [Robotsim](https://github.com/csviragh/robotsim)) and one network simulator [ns-3](https://www.nsnam.org/).
 
 DANCERS is distributed either as a Docker container [here](https://github.com/Chroma-CITI/DANCERS-docker) or can be compiled from source. We recommend using ROS2 `colcon` build tool to do so. 
 
 To overcome the challenges of co-simulation, we took inspiration on the ROS-NetSim infrastructure presented in [this paper](https://ieeexplore.ieee.org/document/9345354) and whose original code is available on [this GitHub repository](https://github.com/alelab-upenn/ros-net-sim). ROS-NetSim was a good starting point but the architecture and overall functioning of DANCERS now largely differs from ROS-NetSim.
-
-This wiki aims at providing documentation for the DANCER co-simulator for any level of understanding. In order to be as useful as possible, we will try to follow the documentation system framework presented by [Divio](https://documentation.divio.com/), and hence break down the documentation in four categories: *tutorials*, *how-to guides*, *reference* and *explanation*.
-
-- [Tutorials](Tutorials)
-- [How-to Guides](how-to-main)
-- [Reference](reference-main)
-- [Explanation](https://github.com/Chroma-CITI/DANCERS/wiki#overview)
 
 ## Overview
 DANCERS provide the functionalities to make two simulators work together. The **Coordinator** can handle any type of physics or network simulator, but a **connector** has to be written to connect a simulator with DANCERS. We provide the connectors for three physics and one network simulator, quickly described hereafter:
@@ -77,6 +70,15 @@ In the case of local computing (all the modules executing on the same computer),
 We use Google's [Protobuf](https://protobuf.dev/) messages, which makes it easy to configure new messages.
 
 The information exchange happen between the iterations, and generates a computation time. For this reason, the user of DANCERS should try to always minimize the size of the information exchanged between the two simulators.
+
+
+### Documentation methodology
+This wiki aims at providing documentation for the DANCER co-simulator for any level of understanding. In order to be as useful as possible, we will try to follow the documentation system framework presented by [Divio](https://documentation.divio.com/), and hence break down the documentation in four categories: *tutorials*, *how-to guides*, *reference* and *explanation*.
+
+- [Tutorials](Tutorials)
+- [How-to Guides](how-to-main)
+- [Reference](reference-main)
+- [Explanation](https://github.com/Chroma-CITI/DANCERS/wiki#overview)
 
 #### Credits and founding
 This work has been mainly done by Théotime Balaguer, in the context of its Ph.D. thesis, started in 2023.
