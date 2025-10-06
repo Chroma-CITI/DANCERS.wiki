@@ -1,11 +1,34 @@
 # DANCERS (Distributed, Autonomous, Networked and CooperativE Robots Simulator)
 
-Welcome to the DANCERS' wiki ! DANCERS is a tool for realistic simulation of communicating multi-robot systems. DANCERS leverages the co-simulation paradigm to model both the robotics aspect and the networking aspect of multi-robot systems, enabling them to be studied jointly. 
-The DANCERS architecture can interconnect any physics simulator with any network simulator, but in particular we provide the connectors for three physics simulators ([Gazebo](https://gazebosim.org/home),Mini-Dancers (Based on [CTU's multi-rotor dynamics models](https://github.com/ctu-mrs/mrs_uav_system)) and [Robotsim](https://github.com/csviragh/robotsim)) and one network simulator [ns-3](https://www.nsnam.org/).
+Welcome to the DANCERS' wiki ! 
 
-DANCERS is distributed either as a Docker container [here](https://github.com/Chroma-CITI/DANCERS-docker) or can be compiled from source. We recommend using ROS2 `colcon` build tool to do so. 
+DANCERS is a tool for realistic simulation of communicating multi-robot systems. DANCERS leverages the co-simulation paradigm to model both the robotics aspect (physics, actuators, sensors, etc.) and the networking aspect (protocols, radio wave propagation, routing, etc.) of multi-robot systems, enabling them to be studied jointly. 
 
-To overcome the challenges of co-simulation, we took inspiration on the ROS-NetSim infrastructure presented in [this paper](https://ieeexplore.ieee.org/document/9345354) and whose original code is available on [this GitHub repository](https://github.com/alelab-upenn/ros-net-sim). ROS-NetSim was a good starting point but the architecture and overall functioning of DANCERS now largely differs from ROS-NetSim.
+DANCERS is thought as a framework that can interconnect **any** physics simulator with **any** network simulator, but in particular we provide the following connectors:
+- Physics simulation: 
+  - Gazebo ([website](https://gazebosim.org/home)) 
+  - Mini-Dancers (Based on [CTU's multi-rotor dynamics models](https://github.com/ctu-mrs/mrs_uav_system)) 
+- Network simulation:
+  - ns-3 ([website](https://www.nsnam.org/))
+
+DANCERS is also a ROS2 project, in the sense that all the nodes are to be compiled with the `colcon` building tool, and that all nodes can be easily interfaced with other ROS2 nodes.
+
+DANCERS can handle any type of robots, but all the examples concern Unmanned Aerial Vehicles (UAVs). Similarly, DANCERS can handle any type of network, but only Wi-Fi is included in the examples.
+
+<!-- Docker container [here](https://github.com/Chroma-CITI/DANCERS-docker) or can be compiled from source. We recommend using ROS2 `colcon` build tool to do so.  -->
+
+---
+
+This documentation is organized as follows:
+- [Architectural overview](Overview)
+- Tutorials
+  - Installation
+  - Tutorial 1 (hello world)
+  - Tutorial 2 (waypoint broadcast)
+
+
+
+
 
 ## Overview
 DANCERS provide the functionalities to make two simulators work together. The **Coordinator** can handle any type of physics or network simulator, but a **connector** has to be written to connect a simulator with DANCERS. We provide the connectors for three physics and one network simulator, quickly described hereafter:
@@ -84,3 +107,5 @@ This wiki aims at providing documentation for the DANCER co-simulator for any le
 This work has been mainly done by Théotime Balaguer, in the context of its Ph.D. thesis, started in 2023.
 It has been founded (half/half) by the *"Institut National des Sciences Appliquées de Lyon"* and the *"Agence d'Innovation de Défense"*.
 DANCER is also more broadly a part of the CONCERTO (ANR-20-ASTR-0003) project founded by the *"Agence Nationale de la Recherche"* and the *"Agence d'Innovation de Défense"*.
+
+We took inspiration from the ROS-NetSim infrastructure presented in [this paper](https://ieeexplore.ieee.org/document/9345354) and whose original code is available on [this GitHub repository](https://github.com/alelab-upenn/ros-net-sim), and many other co-simulation projects.

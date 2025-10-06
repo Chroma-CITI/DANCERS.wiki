@@ -1,5 +1,6 @@
 # Installation
 
+
 DANCERS can either be installed in a Docker container or compiled from source. If you wish to use the virtualization variation, you must compile it from source.
 
 ## Docker container
@@ -66,5 +67,3 @@ colcon build --cmake-args -DCMAKE_CXX_FLAGS='-w'
 export GZ_SIM_RESOURCE_PATH=/home/$USERNAME/PX4-Autopilot/Tools/simulation/gz/models 
 export ROS_WS=/home/$USERNAME/sim_ws
 ```
-
-# Getting Started
