@@ -47,7 +47,7 @@ DANCERS is Open-Source, Copyleft licensing, under the GPLv3 license.
 
 ## Time synchronization
 One of the great challenges of co-simulation is to keep the time reference of the two simulators synchronized. 
-For more information on this challenge, see [Co-Simulation](Co-simulation).
+For more information on this challenge, see [Co-simulation](Co-simulation).
 
 To overcome this difficulty, we introduce decoupled time-stepped synchronization mechanism. It functions as follow :
 1. A common `synchronization window` is decided (e.g. 10 milliseconds), independent `step duration` are decided for each simulator (e.g. 1ms for network simulator, 5ms for robotic simulator)
