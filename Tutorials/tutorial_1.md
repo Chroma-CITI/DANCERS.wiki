@@ -124,3 +124,58 @@ launch_sim_components_in_tmux(configs_paths[0], network_package_node, physics_pa
 Where we define which connector to use, as a *package* / *node* pair, which is standard in ROS2. For example here, we use the `empty_connector_phy` node from the `empty_connector` package.
 
 Then, we call the function that launches the `tmux` session. It takes as input the path to the configuration file to use, the *package* / *node* pair for each connector, and a `session_id` (to be able to run multiple simulations at once, don't mix it with the `instance_id` !!).
+
+## Coordinator
+Now that we've seen how we launch the different nodes, we can deep dive on the modules themselves, and we will start with the **Coordinator**.
+
+The Coordinator is a standard C++ ROS2 node that has two purposes:
+1. Keep both sides of the simulation synchronized,
+2. Update the global simulation time by publishing on `/clock`.
+
+We will not comment the code itself, we only explain the procedure that the Coordinator follows.
+
+The Coordinator runs two threads in parallel, and never exists its constructor, except at the end of the simulation*. 
+
+> **\*** this means that the coordinator cannot actually "subscribe" to any ROS2 topic, because it doesn't start "spinning" if its constructor did not finish, but that's completely okay.
+
+Each thread handles a message exchange procedure with its associated Connector. We use the Protobuf library for serialization / deserialization, and the synchronization messages (`DancersUpdate`) are defined in a separate ROS2 package (called `protobuf_msgs`). The `DancersUpdate` message is very simple, it has two fields: 
+- `MsgType`: [BEGIN / END / CLOSE]
+- `payload`: bytes
+
+The procedure starts with the Coordinator sending a BEGIN message. When it has computed the next `step_size` microseconds, the Connector answers with an END message, and the operation is repeated until the end of the simulation. To signal that the simulation is over, the Coordinator sends a CLOSE message, and both the Coordinator and the Connector close their respective sockets.
+
+The Coordinator does not need to know the format of the `payload` field. It simply passes the bytes content to the other Connector.
+
+## Connectors
+Now, we will see how a Connector is constructed. To facilitate the creation of connectors for new simulators, we've bundled the core functionalities of co-simulation in `connector_core` package. In this package, the class `Connector` is designed. It handles the message exchange procedure with the Coordinator, and some other co-simulation related features needed for all connectors.
+
+All the connectors must inherit from the `Connector` class, and implement its two pure-virtual functions:
+```c++
+/* Pure virtual methods to be implemented by subclasses */
+virtual void ReadConfigFile() = 0;
+virtual dancers_update_proto::DancersUpdate StepSimulation(dancers_update_proto::DancersUpdate update_msg) = 0;
+```
+
+This package is built as a pure-header *INTERFACE* library.
+
+Now, let's have a look at the `empty_connector_net.cpp` file in the `empty_connector` package:
+```c++
+#include <connector_core/connector.hpp>
+
+class EmptyConnector : public Connector
+{
+public:
+    EmptyConnector()
+    : Connector("empty_connector_net")
+    {
+        RCLCPP_INFO(this->get_logger(), "EmptyConnector (NET) started");
+
+        this->ReadConfigFile();
+
+        // Start Loop() in a separate thread so constructor can finish
+        loop_thread_ = std::thread(&EmptyConnector::Loop, this);
+    }
+    ...
+}
+```
+Here, we see that the `EmptyConnector` class inherits from `Connector`. In its constructor, it first calls the constructor of the base class with the node name as argument. Then, it reads the configuration file, and finally it starts the `Loop()` function in a separate thread. We need to run the simulation loop in a thread because otherwise, the underlying ROS2 node would never "spin".
