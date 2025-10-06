@@ -8,5 +8,5 @@
 ### [Tutorial 2 (Random waypoint)](tutorial_2)
 
 ## Blogs
-### [Co-simulation](CoSimulation)
+### [Co-simulation](Co-simulation)
 ### [PX4 Autopilot](Details-on-the-PX4-Autopilot)
