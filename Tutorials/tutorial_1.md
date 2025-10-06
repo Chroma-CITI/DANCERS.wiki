@@ -18,6 +18,9 @@ You should see a `tmux` window with 3 "panels". In each panel, there is a termin
 
 ![](/images/tutorial_1_tmux.png)
 
+If you don't know `tmux`, look at [this page](https://tmuxcheatsheet.com/) !
+In particular to exit the session before the end of the simulation, the command is `Ctrl` + `b` `:` `kill-session`. :) 
+
 Three ROS2 nodes were launched by the python file:
 - the `coordinator` node (top left)
 - the `empty_connector_net` node (top right)
