@@ -43,7 +43,7 @@ physics_package_node = "mini_dancers mini_dancers"
 ```
 Let's dive in to understand how this application has been set up!
 
-## Network configuration
+## Network simulation
 The main network simulation code is in `src/network_connectors/ns3_connector/src/basic_wifi_adhoc.cpp`.
 
 The first thing to notice is that **ns-3** is included as a library:
@@ -184,7 +184,7 @@ void BasicWifiAdhoc::waypoint_receiver_clbk(std::string context, Ptr<const Packe
 }
 ```
 
-## Simulation loop
+### Simulation loop
 Now that the network is configured, the robots are spawned and the communication stack has been installed on them, we can start the simulation loop. Let's take a look at the `StepSimulation()` method, it is quite simple:
 ```c++
 dancers_update_proto::DancersUpdate StepSimulation(dancers_update_proto::DancersUpdate update_msg) override
@@ -237,3 +237,64 @@ dancers_update_proto::DancersUpdate GenerateResponseProtobuf()
 }
 ```
 We use a custom Protobuf message `PoseVector` (it is defined in `src/protobuf_msgs/protobuf/pose_vector.proto`!) to which we add, for each agent, the currently followed waypoint (which is the sum of the waypoint received from the leader and the initial position, to keep the initial formation).
+
+## Physics simulation
+The main physics simulation code is in `src/physics_connectors/mini_dancers/src/mini_dancers.cpp`.
+
+Mini-dancers is a multi-UAV simulator based on the [dynamic model of a multi-rotor from the Prague CTU MRS group](https://github.com/ctu-mrs/mrs_multirotor_simulator).
+
+The global logic follows the one of the network simulation, with first the initialization of the robots, and then the simulation loop in which the simulation time is advanced step-by-step, and the update message (this time, containing the robots' positions') is prepared.
+
+### Robots initialization
+Similarly, we first create a ROS2 message `AgentStruct` and then call the callback that actually spawns the robots.
+
+This time, the initial position of the robots matter. We spawn the robots in a grid centered around a point defined in the launcher. Once the ROS2 message is ready, we call `SpawnUavClbk()`. The physics connector also holds a map of the agents, with their ID as key and an `Agent` object as value. 
+
+> **Note**: Each connector maintains its own `std::map<uint32_t, std::unique_ptr<Agent>> agents_`. Although similar, **these two lists are completely independent**, there is no shared memory between the two connectors!
+
+Along with the creation of the `Agent` struct, `SpawnUavClbk()` creates the object that simulates the dynamics of a multirotor, `UavSystem`:
+```c++
+// Default ModelParams is the x500 configuration
+MultirotorModel::ModelParams x500_params = MultirotorModel::ModelParams();
+// Enable ground
+x500_params.ground_enabled = true;
+
+agent_ptr->uav_system = std::make_shared<UavSystem>(x500_params, agent_ptr->position, agent_ptr->heading);
+```
+
+Again, notice how the `Agent` object holds a pointer to the `UavSystem` object.
+
+Once all agents have been spawned, we can start the simulation, which brings us to the simulation loop.
+
+### Simulation loop 
+In `StepSimulation()`, we first get the information from the network connector, *i.e.* the list of currently followed waypoints. In this tutorial, the robots are controlled in position (the highest possible level), but many other controllers are included in the CTU's `UavSystem`, including direct motor thrust control, velocity/yaw, etc.
+
+Once the controller of each robot has been updated, we need to step the simulation. We multi-thread the computations for stepping each robot, as they are completely independent: 
+```c++
+// Multithread the step computations. Each thread is dedicated to a single agent, so we don't need to lock anything
+std::vector<std::thread> workers;
+for (auto& [id, agent] : this->agents_)
+{
+    workers.push_back(std::thread([&agent, this]() {
+        agent->uav_system->makeStep(this->step_size);
+    }));
+}
+for (auto& worker : workers)
+{
+    worker.join();
+}
+workers.clear();
+```
+
+Finally, the `DisplayRviz()` method is called. This is a function that, based on the information contained in the `agents_` map, publishes ROS2 messages that can then be used to visualize the simulation in `rviz2`. In this tutorial, we publish on two topics: 
+- **agent_poses** (`geometry_msgs::msg::PoseArray`): The poses of the agents (including attitude)
+- **id_markers** (`visualization_msgs::msg::MarkerArray`): The ID number of each agent, displayed slightly at the left of the pose
+
+Finally, `StepSimulation()` generates the message for the network simulator, that is also a `dancers_update_proto::PoseVector` but this time, it contains the agent's position and velocity. 
+
+## Playing with the tutorial
+Now that we detailed how this tutorial works, you can play with it, by modifying the parameters of the task.
+
+The initial configuration "works well", the agents navigate all together and keep a rigid formation, there is no waypoint transmission error. However, if you increase the inter-agent distance in the formation, for example `"initial_spacing": 15.0` you will start to notice **the limited range of Wi-Fi communication: only UAVs close to the UAV 0 receive the new waypoint**! 
+
+With that, we finish this second tutorial. We have built our first NMRS simulation using the lightweight simulator mini_dancers. 
