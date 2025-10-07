@@ -1,4 +1,4 @@
-# Tutorial 1 (hello world)
+# Tutorial 1: Hello world
 
 In this tutorial, we see how the core machinery of DANCERS works. We REALLY keep it simple and don't even introduce real simulators.
 
@@ -16,7 +16,7 @@ python3 src/launch/tutorials/launch_tutorial_1.py
 
 You should see a `tmux` window with 3 "panels". In each panel, there is a terminal displaying the standard output of one module, as in the following picture:
 
-![](/images/tutorial_1_tmux.png)
+![](images/tutorial_1_tmux.png)
 
 If you don't know `tmux`, look at [this page](https://tmuxcheatsheet.com/) !
 In particular to exit the session before the end of the simulation, the command is `Ctrl` + `b` `:` `kill-session`. :) 
