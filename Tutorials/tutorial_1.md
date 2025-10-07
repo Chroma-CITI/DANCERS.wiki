@@ -182,3 +182,21 @@ public:
 }
 ```
 Here, we see that the `EmptyConnector` class inherits from `Connector`. In its constructor, it first calls the constructor of the base class with the node name as argument. Then, it reads the configuration file, and finally it starts the `Loop()` function in a separate thread. We need to run the simulation loop in a thread because otherwise, the underlying ROS2 node would never "spin".
+
+Finally, notice the `StepSimulation()` method. This is the method that every Connector must implement and that holds the simulation logic that is executed at each simulation step. Here, it doesn't do much: it only sleeps for the time specified in the launcher and prints the current iteration number and current time.
+
+```c++
+dancers_update_proto::DancersUpdate StepSimulation(dancers_update_proto::DancersUpdate) override
+{
+    // Sleep 1 sec
+    std::this_thread::sleep_for(std::chrono::microseconds(this->sleep_time_));
+
+    RCLCPP_INFO(this->get_logger(), "Finished iteration %ld (time = %f s)", this->it, this->it*this->step_size);
+    
+    return this->GenerateResponseProtobuf();
+}
+```
+
+I encourage you to launch the tutorial again, and possibly play with the parameters in `launch_tutorial_1`. For example, you could modify `net_step_size` to `50000` to understand the behavior of the synchronization when the network and physics connector do not have the same step length.
+
+In this first tutorial, we've seen how to launch a DANCERS simulation, the basic functioning of the modules and the logic of the synchronization. You can now move on to the next tutorial, where the real fun begins! 
