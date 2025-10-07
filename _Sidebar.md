@@ -4,8 +4,8 @@
 
 ## Tutorials
 ### [Installation](Installation)
-### [Tutorial 1 (Hello world)](Tutorial-1)
-### [Tutorial 2 (Random waypoint)](Tutorial-2)
+### [Tutorial 1: Hello world](Tutorial-1:-Hello-world)
+### [Tutorial 2: Random waypoints](Tutorial-2:-Random-waypoints)
 
 ## Blogs
 ### [Co-simulation](Co-simulation)

@@ -1,5 +1,3 @@
-# Tutorial 1: Hello world
-
 In this tutorial, we see how the core machinery of DANCERS works. We REALLY keep it simple and don't even introduce real simulators.
 
 The goals of this tutorial are the following:

@@ -1,5 +1,3 @@
-# Tutorial 2: Random Waypoint
-
 In this second tutorial, we build our first Networked Multi-Robot System (NMRS) simulation. 
 
 The goals of this tutorial are the following:
