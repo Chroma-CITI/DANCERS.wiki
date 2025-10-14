@@ -12,7 +12,7 @@ What will change is the simulator (and hence, the associated Connector. We'll us
 ## Architecture
 Using Gazebo and the PX4 Autopilot brings a bit of complexity in the simulation. Before launching the tutorial for the first time, take a look at the following diagram to understand which modules are involved and how they interact:
 
-![Gazebo & PX4 architecture](images/Tutorial_3_architecture.pdf)
+![Gazebo & PX4 architecture](images/Tutorial_3_architecture.drawio.png)
 
 ## First launch
 ### Prerequisites
