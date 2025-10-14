@@ -6,6 +6,7 @@
 ### [Installation](Installation)
 ### [Tutorial 1: Hello world](Tutorial-1-Hello-world)
 ### [Tutorial 2: Random waypoints](Tutorial-2-Random-waypoints)
+### [Tutorial 3: Gazebo & PX4](Tutorial-3-Gazebo-&-PX4)
 
 ## Blogs
 ### [Co-simulation](Co-simulation)
