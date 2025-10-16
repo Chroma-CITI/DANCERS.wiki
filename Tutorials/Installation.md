@@ -3,8 +3,8 @@
 
 DANCERS can either be installed in a Docker container or compiled from source. If you wish to use the virtualization variation, you must compile it from source.
 
-## Docker container
-[Follow this README](https://github.com/Chroma-CITI/DANCERS-docker)
+<!-- ## Docker container
+[Follow this README](https://github.com/Chroma-CITI/DANCERS-docker) -->
 
 ## Compile from source
 The easiest way to compile DANCERS is with the `colcon` tool from ROS2. 
@@ -14,13 +14,13 @@ The easiest way to compile DANCERS is with the `colcon` tool from ROS2.
 ```sh
 sudo apt update && apt install -y --no-install-recommends git cmake wget lsb-release gnupg libqt5gui5 ubuntu-gnome-desktop g++ python3 freeglut3-dev tmux nano gdb
 ```
-3. Install ns-3 (DANCERS was developed and tested with ns-3.37)
+3. Install ns-3 (DANCERS was developed and tested with ns-3.42)
 ```sh
-wget https://www.nsnam.org/release/ns-allinone-3.37.tar.bz2 && tar -jxvf ns-allinone-3.37.tar.bz2
+wget https://www.nsnam.org/release/ns-allinone-3.42.tar.bz2 && tar -jxvf ns-allinone-3.42.tar.bz2
 
-cd ns-allinone-3.37/ns-3.37 && ./ns3 configure --prefix=/usr/ns3 && ./ns3 install
+cd ns-allinone-3.42/ns-3.42 && ./ns3 configure --prefix=/usr/ns3 && ./ns3 install
 
-rm ns-allinone-3.37.tar.bz2
+rm ns-allinone-3.42.tar.bz2
 ```
 4. If you wish to use Gazebo, install it (DANCERS was developed and tested with Gazebo Garden and Harmonic)
 ```sh
@@ -29,9 +29,9 @@ curl https://packages.osrfoundation.org/gazebo.gpg --output /usr/share/keyrings/
     apt update && apt install -y \
     gz-harmonic
 ```
-5. If you wish to use the PX4 Autopilot, install it (DANCERS was developed and tested with PX4 1.14)
+5. If you wish to use the PX4 Autopilot, install it (DANCERS was developed and tested with PX4 1.14 and 1.16)
 ```sh
-git clone https://github.com/PX4/PX4-Autopilot.git --recursive --branch release/1.14
+git clone https://github.com/PX4/PX4-Autopilot.git --recursive --branch release/1.16
 
 # If you want to use Gazebo Harmonic with the PX4 Autopilot, you need this commit, but it is not needed for Gazebo Garden:
 git fetch https://github.com/jmackay2/PX4-Autopilot.git fix_gazebo_harmonic:fix_gazebo_harmonic
