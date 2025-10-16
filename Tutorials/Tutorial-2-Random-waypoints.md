@@ -8,7 +8,7 @@ The goals of this tutorial are the following:
 
 Although it is still a toy project, this tutorial introduces many concepts and the codebase grows considerably compared to tutorial 1. I recommend taking small steps and regularly "playing" with tutorial's code to better understand it.
 
-## Task description
+# Task description
 In this tutorial, we will create a toy task scenario in which the network and the robot control influence each other. The task is as follows:
 
 **A fleet of cooperative UAVs, interconnected through an ad-hoc Wi-Fi network, must navigate to random waypoints selected by a leader, while staying in formation.**
@@ -22,7 +22,7 @@ This task can thus be described as follows:
 
 To simulate this task, we will use **ns-3** as the network simulator and **mini dancers** as the physics simulator. 
 
-## First launch
+# First launch
 
 As in tutorial 1, everything has been prepared and you can launch the second example straight away with the following command:
 ```
@@ -42,6 +42,8 @@ network_package_node = "ns3_connector basic_wifi_adhoc"
 physics_package_node = "mini_dancers mini_dancers"
 ```
 Let's dive in to understand how this application has been set up!
+
+# Understanding the code
 
 ## Network simulation
 The main network simulation code is in `src/network_connectors/ns3_connector/src/basic_wifi_adhoc.cpp`.

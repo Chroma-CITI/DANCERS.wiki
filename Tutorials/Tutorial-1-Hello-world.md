@@ -5,7 +5,7 @@ The goals of this tutorial are the following:
 > 2. Familiarize with the launch procedure
 > 3. Familiarize with the `tmux` interface
 
-## First launch
+# First launch
 We'll first launch the tutorial, and then explore the code base. To start, run the following commands:
 ```
 cd dancers_ws
@@ -23,6 +23,8 @@ Three ROS2 nodes were launched by the python file:
 - the `coordinator` node (top left)
 - the `empty_connector_net` node (top right)
 - the `empty_connector_phy` node (bottom)
+
+# Understanding the code
 
 ## Launch system
 We'll first have a look at the launch system. The philosophy is to have a single python file for configuration and launch, called the `launcher`. Python is super-easy to edit and understand, and very versatile, which is just practical overall. The workflow is the following:
@@ -135,7 +137,7 @@ The Coordinator is a standard C++ ROS2 node that has two purposes:
 
 We will not comment the code itself, we only explain the procedure that the Coordinator follows.
 
-The Coordinator runs two threads in parallel, and never exists its constructor, except at the end of the simulation*. 
+The Coordinator runs two threads in parallel for communication with the connector (and another thread to limit the real-time-factor), and never exists its constructor, except at the end of the simulation*. 
 
 > **\*** this means that the coordinator cannot actually "subscribe" to any ROS2 topic, because it doesn't start "spinning" if its constructor did not finish, but that's completely okay.
 
