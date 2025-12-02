@@ -1,3 +1,5 @@
+> **/!\\ WORK IN PROGRESS /!\\**
+
 In this tutorial, we will implement a flocking algorithm, which is a decentralized multi-robot control technique. 
 
 This tutorial does not focus on the flocking model and its principles, but on how network-based robotic control can be implemented in DANCERS.
@@ -40,3 +42,11 @@ When working with complex control algorithms, it is convenient to keep the contr
 
 ![tutorial_4_code_architecture](images/Tutorial_4_architecture.drawio.png)
 
+The flocking module exposes a ROS2 service (`/get_agents_velocities`). The request format is a ROS2 message containing the necessary information to compute all the flocking commands of the agents in the simulation (even if the information about all the agents is regrouped here, the flocking algorithm remains decentralized, it is just regrouped as a single message to optimize the simulation speed). The request message (defined in `src/dancers_msgs/srv/GetAgentVelocities.srv`) is a list of `AgentStructs` that contains the current knowledge of an agent at a point in time, meaning it contains its own position and velocity, and the positions and velocities of its neighbors (known by that agent at this time).  
+
+Based on this list of agents, their neighborhood and the respective position and velocity of everyone, the flocking module computes one velocity vector for each UAV, and answer the vector of commands to the network simulator.
+
+The network simulator then transmits this information to the physics simulator that applies it to the UAVs models.
+
+## Flocking module
+The code for the VAT flocking algorithm is in the `flocking_control` package. For the sake of clarity, it is separated in the flocking controller itself (`vat_controller.cpp`) and a wrapper ROS2 node (`vat_controller_node.cpp`) that handles the ROS2 service and the interface with the simulation.
