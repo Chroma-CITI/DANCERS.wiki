@@ -38,7 +38,7 @@ python3 src/launch/tutorials/launch_tutorial_1.py
 
 ## Compile DANCERS from source
 
-> **/!\\ WORK IN PROGRESS, NOT UP TO DATE WITH THE v1 BRANCH /!\\** 
+These instructions are basically the content of the Dockerfile, but with more explanations. They were tested on Ubuntu 22.04.
 
 The easiest way to compile DANCERS is with the `colcon` tool from ROS2. 
 
@@ -47,19 +47,19 @@ The easiest way to compile DANCERS is with the `colcon` tool from ROS2.
 ```sh
 sudo apt update && apt install -y --no-install-recommends git cmake wget lsb-release gnupg libqt5gui5 ubuntu-gnome-desktop g++ python3 freeglut3-dev tmux nano gdb
 ```
-1. Install ns-3 (DANCERS was developed and tested with ns-3.42)
+3. Install ns-3 (DANCERS was developed and tested with ns-3.42)
 ```sh
 wget https://www.nsnam.org/release/ns-allinone-3.42.tar.bz2 && tar -jxvf ns-allinone-3.42.tar.bz2
 
-cd ns-allinone-3.42/ns-3.42 && ./ns3 configure --prefix=/usr/ns3 && ./ns3 install
+cd ns-allinone-3.42/ns-3.42 && ./ns3 configure --prefix=$HOME/ns3.42 && ./ns3 install
 
 rm ns-allinone-3.42.tar.bz2
 ```
 4. If you wish to use Gazebo, install it (DANCERS was developed and tested with Gazebo Garden and Harmonic)
 ```sh
-curl https://packages.osrfoundation.org/gazebo.gpg --output /usr/share/keyrings/pkgs-osrf-archive-keyring.gpg &&\
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/pkgs-osrf-archive-keyring.gpg] http://packages.osrfoundation.org/gazebo/ubuntu-stable $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/gazebo-stable.list > /dev/null &&\
-    apt update && apt install -y \
+sudo curl https://packages.osrfoundation.org/gazebo.gpg --output /usr/share/keyrings/pkgs-osrf-archive-keyring.gpg 
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/pkgs-osrf-archive-keyring.gpg] http://packages.osrfoundation.org/gazebo/ubuntu-stable $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/gazebo-stable.list > /dev/null
+sudo apt update && sudo apt install -y \
     gz-harmonic
 ```
 5. If you wish to use the PX4 Autopilot, install it (DANCERS was developed and tested with PX4 1.14 and 1.16)
@@ -86,17 +86,23 @@ git clone https://github.com/eProsima/Micro-XRCE-DDS-Agent.git && \
     make install && \
     ldconfig /usr/local/lib/
 ```
-6. Setup your `LD_LIBRARY_PATH` and `.bashrc`
+6. Setup your `LD_LIBRARY_PATH`, `PATH` and source ROS2 in the `.bashrc`
 ```sh
-echo "export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/ns3/lib" >> ~/.bashrc && \
+echo "export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/ns3.42/lib" >> ~/.bashrc && \
     echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc && \
-    echo "source /home/$USERNAME/sim_ws/install/setup.bash" >> ~/.bashrc
+    echo "source /home/$USERNAME/sim_ws/install/setup.bash" >> ~/.bashrc && \
+    echo "export PATH=\$PATH:$HOME/ns3.42/lib/cmake" >> ~/.bashrc
 ```
-7. Finally, install DANCERS
+7. Build DANCERS
 ```sh
-git clone https://github.com/Chroma-CITI/DANCERS sim_ws --recursive
+git clone -b v1.0 https://github.com/Chroma-CITI/DANCERS sim_ws --recursive
 cd sim_ws
 colcon build --cmake-args -DCMAKE_CXX_FLAGS='-w'
 export GZ_SIM_RESOURCE_PATH=/home/$USERNAME/PX4-Autopilot/Tools/simulation/gz/models 
 export ROS_WS=/home/$USERNAME/sim_ws
+```
+8. Finally, you can test if DANCERS was properly installed by running the tutorials:
+```sh
+cd sim_ws
+python3 src/launch/tutorials/launch_tutorial_1.py
 ```
