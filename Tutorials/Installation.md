@@ -1,12 +1,40 @@
 # Installation
 
 
-DANCERS can either be installed in a Docker container or compiled from source. If you wish to use the virtualization variation, you must compile it from source.
+DANCERS can either be install in a Docker container or compiled from source. If you wish to use the virtualization variation, you must compile it from source.
 
-<!-- ## Docker container
-[Follow this README](https://github.com/Chroma-CITI/DANCERS-docker) -->
+## Run DANCERS in a Docker container
+The easiest way to run DANCERS is to use Docker. A Dockerfile has been prepared to enable you to build your own *docker image*, but I do not provide the pre-built image as it weights multiple gigaoctets.
 
-## Compile from source
+To build the docker image, run the following commands:
+```sh
+cd dancers_ws/docker
+docker build tutorials_env -t tutorials_img
+```
+This step might take several minutes and downloads many software, so make sure to have a solid internet connection.
+
+Once the image is built, you can run a *docker container* based on this image, and use DANCERS from this container. The following commands are meant for Linux Ubuntu with the X window management software:
+
+```sh
+xhost +local:docker
+docker run --rm -it -e "TERM=xterm-256color" -e "DISPLAY=$DISPLAY" -v "/tmp/.X11-unix:/tmp/.X11-unix" -v "$HOME/.Xauthority:/root/.Xauthority:ro" --network host --name container_name image_name
+```
+
+It does the following:
+- `--rm` Delete the container once shutdown
+- `-it` interactive mode
+- `-e "TERM=xterm-256color"` so that we have nice colors in the terminal, even inside the container
+- `-e "DISPLAY=$DISPLAY"` use the display that is already used by the host (usually `:0` or `:1`)
+- `-v "/tmp/.X11-unix:/tmp/.X11-unix"` and `-v "$HOME/.Xauthority:/root/.Xauthority:ro"` give the container access to the X server running on the host, with the right authority
+- `--network host` bridges the network of the host to the container
+- `--name container_name` give a name to the container
+- `image_name` the name of the image
+
+
+## Compile DANCERS from source
+
+> **/!\\ WORK IN PROGRESS, NOT UP TO DATE WITH THE v1 BRANCH /!\\** 
+
 The easiest way to compile DANCERS is with the `colcon` tool from ROS2. 
 
 1. [Install ROS2](https://docs.ros.org/en/humble/Installation.html) (DANCERS was developed and tested with ROS2 Humble)
@@ -14,7 +42,7 @@ The easiest way to compile DANCERS is with the `colcon` tool from ROS2.
 ```sh
 sudo apt update && apt install -y --no-install-recommends git cmake wget lsb-release gnupg libqt5gui5 ubuntu-gnome-desktop g++ python3 freeglut3-dev tmux nano gdb
 ```
-3. Install ns-3 (DANCERS was developed and tested with ns-3.42)
+1. Install ns-3 (DANCERS was developed and tested with ns-3.42)
 ```sh
 wget https://www.nsnam.org/release/ns-allinone-3.42.tar.bz2 && tar -jxvf ns-allinone-3.42.tar.bz2
 
