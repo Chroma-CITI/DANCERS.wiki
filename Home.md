@@ -26,6 +26,7 @@ This documentation is organized as follows:
   - [Tutorial 1 (hello world)](Tutorial-1-Hello-world)
   - [Tutorial 2 (waypoint broadcast)](Tutorial-2-Random-waypoints)
   - [Tutorial 3 (Gazebo & PX4)](Tutorial-3-Gazebo-&-PX4)
+  - [Tutorial 4: Flocking](Tutorial-4-Flocking)
 
 <!-- ### Documentation methodology
 This wiki aims at providing documentation for the DANCER co-simulator for any level of understanding. In order to be as useful as possible, we will try to follow the documentation system framework presented by [Divio](https://documentation.divio.com/), and hence break down the documentation in four categories: *tutorials*, *how-to guides*, *reference* and *explanation*.
