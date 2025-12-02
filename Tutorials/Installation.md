@@ -30,6 +30,11 @@ It does the following:
 - `--name container_name` give a name to the container
 - `image_name` the name of the image
 
+Once you have entered the container, you can try to run DANCERS by launching the first tutorial:
+```sh
+cd dancers_ws
+python3 src/launch/tutorials/launch_tutorial_1.py
+```
 
 ## Compile DANCERS from source
 
