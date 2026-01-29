@@ -1,5 +1,3 @@
-> **/!\\ WORK IN PROGRESS /!\\**
-
 In this tutorial, we will implement a flocking algorithm, which is a decentralized multi-robot control technique. 
 
 This tutorial does not focus on the flocking model and its principles, but on how network-based robotic control can be implemented in DANCERS.
@@ -178,3 +176,78 @@ else
 }
 ```
 
+## Network simulation
+
+Similar to tutorials 2 and 3, the UAVs in this tutorial are interconnected through an ad-hoc Wi-Fi network, so we will not discuss the unchanged code. So, what changed ? The file `network_connectors/ns3_connector/src/basic_wifi_adhoc_with_controller.cpp` is almost identical to the network simulations of tutorials 2 and 3, with two additions:
+- The node regularly (and asynchronously) calls the ROS2 service `get_agents_velocities`,
+- The agents are now equipped with a new network application named "FlockingApplication".
+
+The first point allows to get the flocking command of each UAV based on its state and the state of its neighbors, this has already been explained.
+
+The second point refers to how the agents in the fleet regularly exchange their position and velocity. The process is quite simple: each UAV regularly broadcasts a *heartbeat* message containing its position and velocity. On a different port, each UAV also listens to any incoming *heartbeat* message.
+When an agent successfully decodes a *heartbeat* message, it registers the sending UAV as a neighbor, and saves its current position and velocity. When a neighbor has not been heard for more that a certain timeout threshold, the neighbor is erased from the neighbors' list.
+
+Let's have a closer look at the file `network_connectors/ns3_connector/include/ns3_connector/applications/flocking-application.cpp`. It actually contains the definitions of two `ns3::Application` and one `ns3::Header` classes:
+- `FlockingBroadcaster`: regularly broadcasts *heartbeat* messages (position and velocity)
+- `FlockingReceiver`: opens a port and continuously listens for incoming *heartbeat* messages.
+- `FlockingHeader`: the definition of a 49 bytes message containing two 3D vectors for position and velocity, each value encoded on 8 bytes. The last byte of the message, unused for now, contains the role of the agent.
+
+The code of this "flocking" application is very close from the *waypoint_broadcast* application previously explained, so we will not explain the code in detail.
+
+The neighborhood logic implemented by each agent is not contained in the ns-3 application, but directly in the network simulation file (`basic_wifi_adhoc_with_controller.cpp`). We use the "TraceCallback" mechanism of ns-3 to plug a callback method called every time a `FlockingReceiver` successfully receives a *heartbeat* message:
+
+When we create the application on the ns-3 node corresponding to a robot, we bind the method `flocking_receiver_clbk` to the ns-3 "Trace" `Rx` of the application `FlockingReceiver`:
+```c++
+if (flocking_receiver->TraceConnect("Rx", std::to_string(agent_id.value()), MakeCallback(&BasicWifiAdhoc::flocking_receiver_clbk, this)))
+{
+    RCLCPP_DEBUG(this->get_logger(), "Connected receiver to node %d", agent_id.value());
+}
+```
+
+In the file `flocking-application.cpp`, you can see how this ns-3 Trace is fired, when a heartbeat packet is received (line 285): 
+```c++
+// Report the event to the trace.
+m_rxTrace(packet, peer_id);
+```
+
+Coming back to the method `flocking_receiver_clbk`, the logic is pretty clear:
+- Get the content of the message, deserialize it.
+- Deduce the sender's ID from its IP address.
+- Create a neighbor instance for this agent if the ID was not seen before.
+- Update this neighbor's position, velocity, ID and "last seen" time.
+
+```c++
+/**
+ * @brief Callback for the reception of a flocking packet at the application layer
+ */
+void BasicWifiAdhoc::flocking_receiver_clbk(std::string context, Ptr<const Packet> packet, int peer_id)
+{
+    uint32_t agent_id = std::stoi(context);
+
+    RCLCPP_DEBUG(this->get_logger(), "[%d] Flocking heartbeat received from %d.", agent_id, peer_id);
+
+    // Read Header and update corresponding neighbor entry (the "NeighborInfo" represents the "freshest" information about a neighbor)
+    FlockingHeader fl_hdr;
+    packet->PeekHeader(fl_hdr);
+
+    Vector neighbor_position = fl_hdr.GetPosition();
+    Vector neighbor_velocity = fl_hdr.GetVelocity();
+
+    // It might be the first time we see this agent, add it to the map
+    std::unique_lock lock(this->agents_mutex_);
+    if (this->agents_.at(agent_id)->neighbors.find(peer_id) == this->agents_.at(agent_id)->neighbors.end())
+    {
+        this->agents_.at(agent_id)->neighbors[peer_id] = NeighborInfo();
+    }
+
+    this->agents_.at(agent_id)->neighbors.at(peer_id).position = Eigen::Vector3d(neighbor_position.x, neighbor_position.y, neighbor_position.z);
+    this->agents_.at(agent_id)->neighbors.at(peer_id).velocity = Eigen::Vector3d(neighbor_velocity.x, neighbor_velocity.y, neighbor_velocity.z);
+    this->agents_.at(agent_id)->neighbors.at(peer_id).id = peer_id;
+    this->agents_.at(agent_id)->neighbors.at(peer_id).last_seen = Simulator::Now().ToInteger(Time::US);
+    // this->agents_.at(agent_id)->neighbors.at(peer_id).link_quality = rxPow;
+    this->agents_.at(agent_id)->neighbors.at(peer_id).link_type = LinkType::FlockingLink;
+
+    this->agents_.at(agent_id)->heartbeat_received++;
+
+}
+```
