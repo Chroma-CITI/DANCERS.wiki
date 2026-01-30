@@ -48,6 +48,54 @@ The network simulator then transmits this information to the physics simulator t
 
 > **Side note**: You may wonder why the flocking module, that seem to be more related to physical aspects of the simulation (the control of the UAVs), is connected with the network simulation (ns-3), and that would be legitimate. In this example, we implement network-based flocking, where the neighborhood of each UAV is defined by its ability to receive a message from a neighbor. It is thus a network aspect that drives the UAV (its received messages), and it makes sense that the "network" side of the simulation directly requests the flocking commands. Another option would be to request the flocking commands from the "physics" side of the simulation, but that would require sending the complete neighborhood of each agent from the network simulation to the physics simulation, which would slow down the entire co-simulation.
 
+## Obstacles in the simulation
+
+Before diving in the details of the flocking module and the network module, we will explore how obstacles are simulated in DANCERS. 
+
+Within DANCERS, obstacles are static and known before start. They are defined in the global configuration file, and hence known by each module of the simulation. This architecture is highly convenient in the way that there is no need to exchange information about obstacles between the modules: everyone gets the same obstacle definition, and obstacles never change.
+
+With that in mind, you might deduce that obstacles are initialized three times: 
+- In the physics simulator: obstacles are needed to generate collisions and be visualized,
+- In the network simulator: obstacles may block the radio signal between two nodes,
+- In the flocking module: obstacles must be known to compute obstacle-avoiding force.
+
+### Network side
+In ns-3, obstacles can be handled with [the Buildings module](https://www.nsnam.org/docs/release/3.46/models/html/buildings.html). In this module, obstacles are restricted to be extremely simple, a limitation that DANCERS inherit. Thus, in DANCERS obstacles must be axis-aligned bounding-boxes (AABBs) also known as cuboids.
+
+In the file `basic_wifi_adhoc_with_controller.cpp`, you'll find how the obstacles are created in the simulation, under the form of a `ns3::Building` object, based on the obstacles defined in the configuration file: 
+```c++
+// Initialize the buildings in the environment
+if (YAML::Node buildings = this->config_["obstacles"])
+{
+    for (const auto& building : buildings)
+    {
+        double x_min = building["x"].as<double>() - building["size_x"].as<double>() / 2;
+        double y_min = building["y"].as<double>() - building["size_y"].as<double>() / 2;
+        double z_min = 0.0;
+        double x_max = building["x"].as<double>() + building["size_x"].as<double>() / 2;
+        double y_max = building["y"].as<double>() + building["size_y"].as<double>() / 2;
+        double z_max = building["size_z"].as<double>();
+        Ptr<Building> ns3_building = CreateObject<Building>();
+        ns3_building->SetBoundaries(Box(x_min, x_max, y_min, y_max, z_min, z_max));
+        ns3_building->SetBuildingType(Building::Office);
+        ns3_building->SetExtWallsType(Building::ConcreteWithWindows);
+        ns3_building->SetNFloors(1);
+        ns3_building->SetNRoomsX(1);
+        ns3_building->SetNRoomsY(1);
+
+        RCLCPP_DEBUG(this->get_logger(), "Created a building with boundaries (%f, %f, %f, %f) and height %f", x_min, y_min, x_max, y_max, z_max);
+    }
+}
+```
+
+Note that we define the type of building (here, `Office`), a type for the external walls of this building (`ConcreteWithWindows`), and the number of rooms/floors, that will in turn create internal walls for the building (here, there is no internal walls). All of these parameters change the propagation properties of the building.
+
+### Physics side
+This tutorial uses `mini_dancers`, that doesn't support collisions, so obstacles are only used for visualization in Rviz2. To visualize the obstacles in Rviz, the physics connector publishes on a ROS2 topic to which Rviz can subscribe. Here, the topic is `obstacles`, of type `MarkerArray`:
+```c++
+this->obstacles_pub_ = this->create_publisher<visualization_msgs::msg::MarkerArray>("obstacles", 10);
+```
+
 ## Flocking module
 The code for the VAT flocking algorithm is in the `flocking_control` package. For the sake of clarity, it is separated in the flocking controller itself (`vat_controller.cpp`), which is not ROS2-dependent and for a single robot, and a wrapper ROS2 node (`vat_controller_node.cpp`) that handles the ROS2 service and the interface with the simulation.
 
@@ -99,6 +147,8 @@ And it has 6 important private methods, that compute the "flocking forces":
 - `shillTerm`: Obstacle avoidance force, that pushes the agent away from obstacles. The name comes from a virtual agent projected on the nearest point on the surface of the obstacle, called the "shill agent",
 - `targetAttraction`: Agent can be attracted towards a globally known objective (optional),
 - `losConservationTerm`: A special flocking interaction that tries to keep the line-of-sight between two agents. Not used in this example, ignore it !!
+
+> Note that, to be able to compute the `shillTerm`, the flocking code must know the definition of the obstacles. Just like the network side and the physics side, the flocking module reads the obstacles from the configuration file and keeps track of them. A simple custom library has been written to manipulate obstacles, that can be found in `common/include/cuboid_obstacle_util.hpp`.
 
 Now, let's have a closer look to the `getVelocityHeading` method. The controller keeps track of the last non-empty neighbors list:
 
