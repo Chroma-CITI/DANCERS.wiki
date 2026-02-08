@@ -26,7 +26,7 @@ This documentation is organized as follows:
   - [Tutorial 1 (hello world)](Tutorial-1-Hello-world)
   - [Tutorial 2 (waypoint broadcast)](Tutorial-2-Random-waypoints)
   - [Tutorial 3 (Gazebo & PX4)](Tutorial-3-Gazebo-&-PX4)
-  - [Tutorial 4: Flocking](Tutorial-4-Flocking)
+  - [Tutorial 4 Flocking](Tutorial-4-Flocking)
 
 <!-- ### Documentation methodology
 This wiki aims at providing documentation for the DANCER co-simulator for any level of understanding. In order to be as useful as possible, we will try to follow the documentation system framework presented by [Divio](https://documentation.divio.com/), and hence break down the documentation in four categories: *tutorials*, *how-to guides*, *reference* and *explanation*.
@@ -37,7 +37,7 @@ This wiki aims at providing documentation for the DANCER co-simulator for any le
 - [Explanation](https://github.com/Chroma-CITI/DANCERS/wiki#overview) -->
 
 #### Credits and founding
-This work has been mainly done by Théotime Balaguer, in the context of its Ph.D. thesis, started in 2023.
+This work has been mainly done by Théotime Balaguer, in the context of his Ph.D. thesis, started in 2023.
 It has been founded (half/half) by the *"Institut National des Sciences Appliquées de Lyon"* and the *"Agence d'Innovation de Défense"*.
 DANCER is also more broadly a part of the CONCERTO (ANR-20-ASTR-0003) project founded by the *"Agence Nationale de la Recherche"* and the *"Agence d'Innovation de Défense"*.
 
