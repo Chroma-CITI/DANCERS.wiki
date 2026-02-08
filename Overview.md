@@ -22,7 +22,7 @@ We provide the connectors for two physics and one network simulator, quickly des
 
 - **Gazebo** is - at the time of writing - the most widely used robotic simulator. It complies with any type of robots, scales to multi-robot and provide a reasonably well developed API allowing easy integration with other bits of software. Its strength is its very active and helpful community, and a large library of already functional robots, sensors, actuators and worlds.
 
-- \[DISCONTINUED\] ~~**Robotsim**~~ is a "hand-made" multi-agent simulator originally developed to study flocking algorithms. It a C-written monolithic application providing a visual interface and quadrotors dynamics. It is fast, can handle large groups of agents and can be used for learning approaches.
+- \[DISCONTINUED\] ~~**Robotsim**~~ is a "hand-made" multi-agent simulator originally developed to study flocking algorithms. It is a C-written monolithic application providing a visual interface and quadrotors dynamics. It is fast, can handle large groups of agents and can be used for learning approaches.
 
 - **Mini-dancers** is our own multi-UAV simulator based on [a multi-rotor dynamic model](https://github.com/ctu-mrs/mrs_multirotor_simulator) developed by the multi-robot systems group at CTU, Prague. Is also leverages ROS2 and Rivz2 to provide visualization. It is faster than a full-blown Gazebo + PX4 simulation but does not enable collisions. We believe it is easier to use than Robotsim.
 
